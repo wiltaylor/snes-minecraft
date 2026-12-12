@@ -1,0 +1,7 @@
+/build/
+*.srm
+*.sav
+*.mss
+__pycache__/
+
+.ruff_cache/
