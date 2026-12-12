@@ -1,5 +1,7 @@
 # Cairnlight
 
+**[Play in your browser](https://wiltaylor.github.io/snes-minecraft/)** · [Download the SNES ROM](https://wiltaylor.github.io/snes-minecraft/cairnlight.sfc) · [Field guide](docs/field-guide.md)
+
 A first-person block-building game for the Super Nintendo. Sail to a seeded island, dig beneath the cove, raise a home and bring three old beacons back to life. The game, art and music are original. The entire game runs from a [4 MiB SNES cartridge image](dist/cairnlight.sfc).
 
 | Title | Landing cove |
@@ -7,6 +9,14 @@ A first-person block-building game for the Super Nintendo. Sail to a seeded isla
 | ![Island at sunset on the title screen](docs/images/title.png) | ![The first view across the cove](docs/images/landing.png) |
 
 ## Play
+
+### In a browser
+
+[Open the game](https://wiltaylor.github.io/snes-minecraft/), choose a mode with the arrows and press **Enter**. On a touchscreen, use the D-pad and tap **A**. Standard gamepads work too. For a furnished cabin, choose Free Build and press **Z** on the keyboard or **Y** on the console.
+
+Use **Controls** for the key map. **M** toggles sound, **P** pauses the emulator and **F** toggles fullscreen. **Saves** lets you export or import your island as a `cairnlight.srm` file. Saves stay in this browser on this device. Export a copy before clearing site data.
+
+### In a desktop emulator
 
 From this directory, run
 
@@ -32,7 +42,7 @@ Use Up and Down to choose a mode and A or Start to play. Left and Right adjust t
 
 ## Controls
 
-The middle column uses Mesen's Arrow Keys profile. Other controller profiles and emulators may map the buttons differently.
+The browser and Mesen's Arrow Keys profile share the middle column. The browser also accepts **Enter** for Start. Other controller profiles and emulators may map the buttons differently.
 
 | SNES | Keyboard | Action |
 | --- | --- | --- |
@@ -87,6 +97,9 @@ The included ROM is playable without a compiler. Rebuilding requires Python 3.10
 | `just build` | Generate assets, assemble and link `dist/cairnlight.sfc` |
 | `just verify` | Rebuild and check the header, checksum, cartridge layout and content |
 | `just test` | Verify, finish a voyage using the controller, test game systems and build the cabin one block at a time |
+| `just web` | Serve the bundled game and emulator at [localhost](http://127.0.0.1:8000/) using Python |
+| `just test-web` | Exercise the browser's Snes9x WebAssembly build using Node.js |
+| `just pages` | Stage the static site in `build/pages` |
 
 The gameplay tests require a Snes9x libretro core. Put it at `build/test/snes9x_libretro.so` or run `SNES_CORE=/path/to/snes9x_libretro.so just test`. Each test uses a private copy of the cartridge and its own save directory. Add `CAPTURES=build/test/screens` to save screenshots with Pillow installed.
 
@@ -94,4 +107,4 @@ The gameplay tests require a Snes9x libretro core. Put it at `build/test/snes9x_
 
 This is a single-player game on a finite **64 × 64 × 16** island. The foundation and beacon cores are protected. Water is made of editable blocks with limited refill behavior. The 3D view uses fewer rays while moving and sharpens when you stop. The ROM has been exercised in Mesen, Snes9x and bsnes. Physical SNES hardware remains untested.
 
-See the [engine notes](docs/engine.md) for the two processors, renderer, save layout and source map.
+See the [engine notes](docs/engine.md) for the two processors, renderer, save layout and source map. The [browser player notes](docs/browser.md) cover GitHub Pages, emulator builds and third-party licenses.

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101930">
+  <title>Cairnlight · Play the SNES game</title>
+  <meta name="description" content="Explore a first-person island, build a cabin and restore three beacons. Play Cairnlight, an original SNES game, in your browser.">
+  <link rel="icon" href="./beacon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="./fonts/nunito.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./console.css">
+  <script type="module" src="./player.mjs"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.5 7a2.6 2.6 0 0 1-4.5 2l-3-3H9l-3 3a2.6 2.6 0 0 1-4.5-2L3 10q1-5 4-5Z"/><path d="M5 10.5h5M7.5 8v5M15 12h.2M18 9h.2"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM7 3v6h9V3M7 21v-7h10v7M13 6h.01"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h2v14H7zm8 0h2v14h-2z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3L7 8m5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  </svg>
+  <header>
+    <h1><img src="./beacon.svg" alt="" width="34" height="34">Cairnlight</h1>
+    <nav aria-label="Emulator">
+      <button id="controls" aria-label="Controls" aria-haspopup="dialog" title="Controls (?)"><svg><use href="#i-pad"/></svg><span>Controls</span></button>
+      <button id="saves" aria-label="Saves" aria-haspopup="dialog" title="Manage save data"><svg><use href="#i-disk"/></svg><span>Saves</span></button>
+      <i class="divider"></i>
+      <button id="audio" title="Turn sound on (M)" aria-label="Turn sound on"><svg><use href="#i-mute"/></svg></button>
+      <button id="pause" title="Pause emulator (P)" aria-label="Pause emulator" disabled><svg><use href="#i-pause"/></svg></button>
+      <button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg><use href="#i-full"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section class="console" aria-label="SNES console">
+      <div class="wing left">
+        <button class="shoulder" data-pad="L" aria-label="L, look up" title="Look up (Q)">L</button>
+        <div class="well dpad">
+          <div class="cross"></div>
+          <button data-pad="Up" aria-label="Up" title="Forward (↑)"></button>
+          <button data-pad="Down" aria-label="Down" title="Backward (↓)"></button>
+          <button data-pad="Left" aria-label="Left" title="Turn left (←)"></button>
+          <button data-pad="Right" aria-label="Right" title="Turn right (→)"></button>
+        </div>
+        <button class="system" data-pad="Select" aria-label="Select, field book" title="Field book (E)">Select</button>
+        <span class="grille"></span>
+      </div>
+      <div class="bezel">
+        <div class="screen">
+          <canvas id="game" width="256" height="224" tabindex="0" aria-label="Cairnlight game screen" aria-describedby="hint"></canvas>
+          <div id="cover">
+            <img src="./beacon.svg" alt="" width="48" height="48">
+            <p role="status" id="status">Loading cartridge…</p>
+            <button id="resume" hidden><svg><use href="#i-play"/></svg>Resume</button>
+            <button id="retry" hidden>Reload game</button>
+            <noscript>Enable JavaScript to play here, or download the ROM below.</noscript>
+          </div>
+        </div>
+      </div>
+      <div class="wing right">
+        <button class="shoulder" data-pad="R" aria-label="R, look down" title="Look down (W)">R</button>
+        <div class="well face">
+          <button data-pad="X" aria-label="X, cycle items" title="Cycle belt or run (X)">X</button>
+          <button data-pad="Y" aria-label="Y, mine" title="Mine or defend (Z)">Y</button>
+          <button data-pad="A" aria-label="A, play or place" title="Choose or place (S)">A</button>
+          <button data-pad="B" aria-label="B, jump or back" title="Jump or back (A)">B</button>
+        </div>
+        <button class="system" data-pad="Start" aria-label="Start, play or pause" title="Play or pause (Enter)">Start</button>
+        <span class="grille"></span>
+      </div>
+    </section>
+    <div id="hint"></div>
+    <p id="notice" role="status" hidden></p>
+  </main>
+  <footer>
+    <a href="./cairnlight.sfc" download><svg><use href="#i-download"/></svg>Download ROM</a>
+    <a href="https://github.com/wiltaylor/snes-minecraft/blob/main/docs/field-guide.md" target="_blank" rel="noopener"><svg><use href="#i-book"/></svg>Field guide</a>
+    <a href="https://github.com/wiltaylor/snes-minecraft" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source</a>
+    <a class="credit" href="./vendor/NOTICE.txt" target="_blank" rel="noopener">Powered by Snes9x</a>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <header>
+      <h2 id="help-title">Controls</h2>
+      <button aria-label="Close controls" class="close" autofocus><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div class="body">
+      <p>Use the keyboard, press the buttons on the console, or connect a standard gamepad.</p>
+      <table>
+        <thead><tr><th>Action</th><th>SNES</th><th>Keyboard</th></tr></thead>
+        <tbody>
+          <tr><td>Play / pause menu</td><td>Start</td><td><kbd>Enter</kbd> or <kbd>D</kbd></td></tr>
+          <tr><td>Walk / turn</td><td>D-pad</td><td><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Look up / down</td><td>L / R</td><td><kbd>Q</kbd><kbd>W</kbd></td></tr>
+          <tr><td>Mine / defend</td><td>Y</td><td><kbd>Z</kbd> Hold</td></tr>
+          <tr><td>Place / use / choose</td><td>A</td><td><kbd>S</kbd></td></tr>
+          <tr><td>Jump / back</td><td>B</td><td><kbd>A</kbd></td></tr>
+          <tr><td>Cycle belt / run</td><td>X</td><td><kbd>X</kbd> Tap / hold</td></tr>
+          <tr><td>Open field book</td><td>Select</td><td><kbd>E</kbd></td></tr>
+        </tbody>
+      </table>
+      <p>To start at a furnished cabin, choose <strong>Free Build</strong> and press Y (<kbd>Z</kbd>). Double-tap B (<kbd>A</kbd>) to fly.</p>
+      <p class="shortcuts"><kbd>M</kbd> Sound <kbd>P</kbd> Pause <kbd>F</kbd> Fullscreen</p>
+      <small id="pad-info">No gamepad detected</small>
+    </div>
+  </dialog>
+
+  <dialog id="storage" aria-labelledby="storage-title">
+    <header>
+      <h2 id="storage-title">Island save</h2>
+      <button aria-label="Close saves" class="close" autofocus><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div class="body">
+      <p id="save-info"></p>
+      <p id="save-detail">Your island autosaves in this browser. Both modes share one slot. Choose <strong>Start → Save Island</strong> in the game to make a checkpoint.</p>
+      <div id="save-actions">
+        <button id="export" disabled><svg><use href="#i-download"/></svg>Export save</button>
+        <button id="import"><svg><use href="#i-up"/></svg>Import save</button>
+        <input id="file" type="file" accept=".srm,.sav" hidden>
+      </div>
+      <div id="confirm" hidden>
+        <p id="question"></p>
+        <button id="replace">Load island</button>
+        <button id="cancel">Cancel</button>
+      </div>
+      <p id="feedback" role="status"></p>
+      <small>Use a 128 KiB Cairnlight .srm file to move between devices or SNES emulators.</small>
+    </div>
+  </dialog>
+</body>
+</html>

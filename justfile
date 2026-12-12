@@ -20,3 +20,19 @@ test: verify
     @python3 tests/voyage.py
     @python3 tests/scenarios.py
     @python3 tests/cottage.py
+
+# Stage the static GitHub Pages site using the bundled ROM and emulator.
+pages:
+    @python3 tools/pages.py
+
+# Play in a local browser at http://127.0.0.1:8000/
+web port="8000": pages
+    @python3 -m http.server {{quote(port)}} --bind 127.0.0.1 --directory build/pages
+
+# Test the actual browser emulator and cartridge without a window.
+test-web:
+    @node tests/browser.mjs
+
+# Rebuild the browser emulator with an activated Emscripten SDK.
+build-player:
+    @bash tools/build-player.sh
